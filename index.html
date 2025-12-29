@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>沙龙报名系统 - 原型展示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 20px;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .prototype-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .prototype-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .prototype-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        .prototype-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #1890ff, #52c41a, #faad14, #f5222d);
+        }
+        
+        .card-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .card-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #262626;
+            text-align: center;
+        }
+        
+        .card-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .card-features {
+            list-style: none;
+            margin-bottom: 25px;
+        }
+        
+        .card-features li {
+            padding: 8px 0;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-features li::before {
+            content: '✓';
+            color: #52c41a;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .card-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #1890ff, #40a9ff);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .card-button:hover {
+            background: linear-gradient(135deg, #40a9ff, #1890ff);
+            transform: translateY(-2px);
+        }
+        
+        .card-button:active {
+            transform: translateY(0);
+        }
+        
+        .features-section {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 50px;
+        }
+        
+        .features-title {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #262626;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+        
+        .feature-item {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .feature-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        .feature-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #262626;
+        }
+        
+        .feature-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .tech-stack {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .tech-title {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #262626;
+        }
+        
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .tech-item {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .tech-item:hover {
+            background: #e6f7ff;
+            transform: translateY(-2px);
+        }
+        
+        .tech-name {
+            font-weight: bold;
+            color: #262626;
+            margin-bottom: 5px;
+        }
+        
+        .tech-desc {
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 36px;
+            }
+            
+            .header p {
+                font-size: 18px;
+            }
+            
+            .prototype-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .prototype-card {
+                padding: 20px;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tech-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>🏠 沙龙报名系统</h1>
+            <p>一个完整的线下沙龙签到报名系统原型，包含用户端、管理端和移动端界面设计</p>
+        </div>
+
+        <!-- 原型展示 -->
+        <div class="prototype-grid">
+            <!-- 用户端 -->
+            <div class="prototype-card">
+                <div class="card-icon">👥</div>
+                <h2 class="card-title">用户端</h2>
+                <p class="card-description">面向普通用户的Web端界面，提供活动浏览、报名、个人中心等功能</p>
+                <ul class="card-features">
+                    <li>活动列表浏览和搜索</li>
+                    <li>在线报名功能</li>
+                    <li>个人中心管理</li>
+                    <li>报名状态跟踪</li>
+                    <li>响应式设计</li>
+                </ul>
+                <a href="用户端原型.html" class="card-button" target="_blank">查看用户端原型</a>
+            </div>
+
+            <!-- 管理端 -->
+            <div class="prototype-card">
+                <div class="card-icon">⚙️</div>
+                <h2 class="card-title">管理端</h2>
+                <p class="card-description">面向管理员的Web端后台界面，提供活动管理、报名审核、签到管理等功能</p>
+                <ul class="card-features">
+                    <li>活动创建和管理</li>
+                    <li>报名审核功能</li>
+                    <li>现场签到管理</li>
+                    <li>数据统计分析</li>
+                    <li>用户权限管理</li>
+                </ul>
+                <a href="管理端原型.html" class="card-button" target="_blank">查看管理端原型</a>
+            </div>
+
+            <!-- 移动端 -->
+            <div class="prototype-card">
+                <div class="card-icon">📱</div>
+                <h2 class="card-title">移动端</h2>
+                <p class="card-description">面向移动设备的H5界面，提供活动浏览、报名和现场签到功能</p>
+                <ul class="card-features">
+                    <li>移动端优化设计</li>
+                    <li>扫码签到功能</li>
+                    <li>触摸友好交互</li>
+                    <li>离线缓存支持</li>
+                    <li>底部导航设计</li>
+                </ul>
+                <a href="移动端原型.html" class="card-button" target="_blank">查看移动端原型</a>
+            </div>
+        </div>
+
+        <!-- 核心功能 -->
+        <div class="features-section">
+            <h2 class="features-title">🎯 核心功能</h2>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">📅</div>
+                    <h3 class="feature-title">活动管理</h3>
+                    <p class="feature-description">创建、编辑、发布和管理线下沙龙活动，支持活动信息设置和状态管理</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📝</div>
+                    <h3 class="feature-title">在线报名</h3>
+                    <p class="feature-description">用户可以在线报名参加活动，填写个人信息和参与目的</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">✅</div>
+                    <h3 class="feature-title">签到管理</h3>
+                    <p class="feature-description">支持二维码扫码签到和手动签到，实时统计签到情况</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📊</div>
+                    <h3 class="feature-title">数据统计</h3>
+                    <p class="feature-description">提供活动参与人数、签到率等数据统计和分析功能</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">👥</div>
+                    <h3 class="feature-title">用户管理</h3>
+                    <p class="feature-description">用户注册登录、个人信息管理、参与历史记录</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🔍</div>
+                    <h3 class="feature-title">搜索筛选</h3>
+                    <p class="feature-description">支持活动搜索、分类筛选和状态筛选功能</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 技术栈 -->
+        <div class="tech-stack">
+            <h2 class="tech-title">🛠️ 技术栈</h2>
+            <div class="tech-grid">
+                <div class="tech-item">
+                    <div class="tech-name">React</div>
+                    <div class="tech-desc">前端框架</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-name">TypeScript</div>
+                    <div class="tech-desc">类型安全</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-name">Ant Design</div>
+                    <div class="tech-desc">UI组件库</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-name">Node.js</div>
+                    <div class="tech-desc">后端运行环境</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-name">Express</div>
+                    <div class="tech-desc">Web框架</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-name">MySQL</div>
+                    <div class="tech-desc">关系型数据库</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-name">Redis</div>
+                    <div class="tech-desc">缓存数据库</div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-name">Docker</div>
+                    <div class="tech-desc">容器化部署</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 文档链接 -->
+        <div class="features-section">
+            <h2 class="features-title">📚 相关文档</h2>
+            <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                <a href="PRD_沙龙签到报名系统.md" class="card-button" target="_blank" style="width: auto; padding: 12px 24px;">PRD文档</a>
+                <a href="界面设计文档.md" class="card-button" target="_blank" style="width: auto; padding: 12px 24px;">界面设计文档</a>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer">
+            <p>© 2024 沙龙报名系统原型 - 完整的产品设计展示</p>
+            <p style="margin-top: 10px; font-size: 14px;">包含用户端、管理端、移动端三个完整的界面原型</p>
+        </div>
+    </div>
+
+    <script>
+        // 添加一些交互效果
+        document.addEventListener('DOMContentLoaded', function() {
+            // 为卡片添加点击效果
+            const cards = document.querySelectorAll('.prototype-card');
+            cards.forEach(card => {
+                card.addEventListener('click', function(e) {
+                    if (e.target.classList.contains('card-button')) {
+                        return; // 如果点击的是按钮，不处理
+                    }
+                    
+                    const link = this.querySelector('.card-button');
+                    if (link) {
+                        link.click();
+                    }
+                });
+            });
+
+            // 添加滚动动画效果
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // 观察所有卡片和功能项
+            const elementsToObserve = document.querySelectorAll('.prototype-card, .feature-item, .tech-item');
+            elementsToObserve.forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>

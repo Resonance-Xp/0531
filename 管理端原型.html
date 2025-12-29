@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>沙龙报名系统 - 管理端</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: #001529;
+            color: white;
+            z-index: 1000;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #002140;
+        }
+        
+        .sidebar-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1890ff;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.65);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #1890ff;
+            color: white;
+        }
+        
+        /* 主内容区域 */
+        .main-layout {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: white;
+            padding: 0 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+        }
+        
+        .header-left h1 {
+            font-size: 20px;
+            color: #262626;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .content {
+            padding: 24px;
+        }
+        
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1890ff;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* 内容卡片 */
+        .content-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+        
+        .card-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #262626;
+        }
+        
+        .card-content {
+            padding: 24px;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #1890ff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #40a9ff;
+        }
+        
+        .btn-success {
+            background: #52c41a;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #73d13d;
+        }
+        
+        .btn-danger {
+            background: #ff4d4f;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #ff7875;
+        }
+        
+        .btn-default {
+            background: #f5f5f5;
+            color: #666;
+            border: 1px solid #d9d9d9;
+        }
+        
+        .btn-default:hover {
+            background: #e6f7ff;
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        /* 表格样式 */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .table th {
+            background: #fafafa;
+            font-weight: bold;
+            color: #262626;
+        }
+        
+        .table tr:hover {
+            background: #f5f5f5;
+        }
+        
+        /* 筛选器 */
+        .filter-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filter-input {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            background: white;
+        }
+        
+        /* 状态标签 */
+        .status-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-draft {
+            background: #f0f0f0;
+            color: #666;
+        }
+        
+        .status-published {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+        
+        .status-cancelled {
+            background: #fff2f0;
+            color: #ff4d4f;
+        }
+        
+        .status-ended {
+            background: #f0f0f0;
+            color: #999;
+        }
+        
+        .status-pending {
+            background: #fff7e6;
+            color: #d46b08;
+        }
+        
+        .status-approved {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+        
+        .status-rejected {
+            background: #fff2f0;
+            color: #ff4d4f;
+        }
+        
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .pagination button:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .pagination button.active {
+            background: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+        
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 24px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #aaa;
+        }
+        
+        .close:hover {
+            color: #000;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #262626;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .required {
+            color: #ff4d4f;
+        }
+        
+        /* 签到二维码 */
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            background: #f0f0f0;
+            border: 2px dashed #d9d9d9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            border-radius: 8px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-layout {
+                margin-left: 0;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .table {
+                font-size: 12px;
+            }
+            
+            .table th,
+            .table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-title">🏠 沙龙管理系统</div>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#" class="active" onclick="showDashboard()">📊 仪表盘</a></li>
+            <li><a href="#" onclick="showEvents()">📅 活动管理</a></li>
+            <li><a href="#" onclick="showRegistrations()">📋 报名管理</a></li>
+            <li><a href="#" onclick="showCheckins()">✅ 签到管理</a></li>
+            <li><a href="#" onclick="showUsers()">👥 用户管理</a></li>
+            <li><a href="#" onclick="showSettings()">⚙️ 系统设置</a></li>
+        </ul>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="main-layout">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="header-left">
+                <h1 id="pageTitle">📊 仪表盘</h1>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <span>👤 管理员</span>
+                    <button class="btn btn-default" onclick="logout()">🚪 退出</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 内容区域 -->
+        <div class="content">
+            <!-- 仪表盘页面 -->
+            <div id="dashboardPage">
+                <!-- 统计卡片 -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-number">25</div>
+                        <div class="stat-label">总活动数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-number">1,234</div>
+                        <div class="stat-label">总用户数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-number">156</div>
+                        <div class="stat-label">本月报名</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-number">93%</div>
+                        <div class="stat-label">平均签到率</div>
+                    </div>
+                </div>
+
+                <!-- 最近活动 -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <div class="card-title">📅 最近活动</div>
+                    </div>
+                    <div class="card-content">
+                        <div style="margin-bottom: 16px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f9f9f9; border-radius: 4px; margin-bottom: 8px;">
+                                <div>
+                                    <div style="font-weight: bold;">🎯 产品经理沙龙</div>
+                                    <div style="font-size: 12px; color: #666;">2024.10.25 14:00-17:00</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 12px; color: #666;">👥 报名: 45/100</div>
+                                    <div style="font-size: 12px; color: #52c41a;">✅ 签到: 42</div>
+                                    <div style="font-size: 12px; color: #1890ff;">📊 签到率: 93%</div>
+                                </div>
+                                <div>
+                                    <button class="btn btn-primary" onclick="showEventDetail('产品经理沙龙')">管理活动</button>
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f9f9f9; border-radius: 4px; margin-bottom: 8px;">
+                                <div>
+                                    <div style="font-weight: bold;">🎯 设计师交流会</div>
+                                    <div style="font-size: 12px; color: #666;">2024.10.28 19:00-21:00</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 12px; color: #666;">👥 报名: 23/50</div>
+                                    <div style="font-size: 12px; color: #d46b08;">⏳ 待开始</div>
+                                </div>
+                                <div>
+                                    <button class="btn btn-primary" onclick="showEventDetail('设计师交流会')">管理活动</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 活动管理页面 -->
+            <div id="eventsPage" style="display: none;">
+                <div class="content-card">
+                    <div class="card-header">
+                        <div class="card-title">📅 活动管理</div>
+                        <button class="btn btn-primary" onclick="showCreateEventModal()">+ 创建活动</button>
+                    </div>
+                    <div class="card-content">
+                        <!-- 筛选器 -->
+                        <div class="filter-bar">
+                            <div class="filter-item">
+                                <label>状态:</label>
+                                <select class="filter-select" id="eventStatusFilter">
+                                    <option value="">全部</option>
+                                    <option value="draft">草稿</option>
+                                    <option value="published">已发布</option>
+                                    <option value="cancelled">已取消</option>
+                                    <option value="ended">已结束</option>
+                                </select>
+                            </div>
+                            <div class="filter-item">
+                                <label>时间:</label>
+                                <select class="filter-select" id="eventTimeFilter">
+                                    <option value="">全部</option>
+                                    <option value="thisMonth">本月</option>
+                                    <option value="nextMonth">下月</option>
+                                    <option value="thisYear">今年</option>
+                                </select>
+                            </div>
+                            <div class="filter-item">
+                                <label>搜索:</label>
+                                <input type="text" class="filter-input" id="eventSearch" placeholder="请输入活动名称">
+                            </div>
+                        </div>
+
+                        <!-- 活动列表 -->
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>☑️</th>
+                                    <th>活动名称</th>
+                                    <th>状态</th>
+                                    <th>报名数</th>
+                                    <th>签到率</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>🎯 产品经理沙龙</td>
+                                    <td><span class="status-tag status-published">进行中</span></td>
+                                    <td>45/100</td>
+                                    <td>93%</td>
+                                    <td>
+                                        <button class="btn btn-primary" onclick="showEventDetail('产品经理沙龙')">管理</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>🎯 设计师交流会</td>
+                                    <td><span class="status-tag status-published">进行中</span></td>
+                                    <td>23/50</td>
+                                    <td>89%</td>
+                                    <td>
+                                        <button class="btn btn-primary" onclick="showEventDetail('设计师交流会')">管理</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>🎯 技术分享会</td>
+                                    <td><span class="status-tag status-ended">已结束</span></td>
+                                    <td>78/80</td>
+                                    <td>96%</td>
+                                    <td>
+                                        <button class="btn btn-default" onclick="showEventDetail('技术分享会')">查看</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>🎯 创业分享会</td>
+                                    <td><span class="status-tag status-draft">草稿</span></td>
+                                    <td>0/100</td>
+                                    <td>-</td>
+                                    <td>
+                                        <button class="btn btn-primary" onclick="showEventDetail('创业分享会')">编辑</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- 分页 -->
+                        <div class="pagination">
+                            <button>«</button>
+                            <button class="active">1</button>
+                            <button>2</button>
+                            <button>3</button>
+                            <button>»</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 报名管理页面 -->
+            <div id="registrationsPage" style="display: none;">
+                <div class="content-card">
+                    <div class="card-header">
+                        <div class="card-title">📋 报名管理 - 产品经理沙龙</div>
+                    </div>
+                    <div class="card-content">
+                        <!-- 统计信息 -->
+                        <div style="background: #f9f9f9; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+                            <div style="display: flex; gap: 24px;">
+                                <span>总报名: <strong>45人</strong></span>
+                                <span>待审核: <strong style="color: #d46b08;">3人</strong></span>
+                                <span>已通过: <strong style="color: #52c41a;">40人</strong></span>
+                                <span>已拒绝: <strong style="color: #ff4d4f;">2人</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- 筛选器 -->
+                        <div class="filter-bar">
+                            <div class="filter-item">
+                                <label>状态:</label>
+                                <select class="filter-select" id="registrationStatusFilter">
+                                    <option value="">全部</option>
+                                    <option value="pending">待审核</option>
+                                    <option value="approved">已通过</option>
+                                    <option value="rejected">已拒绝</option>
+                                </select>
+                            </div>
+                            <div class="filter-item">
+                                <label>搜索:</label>
+                                <input type="text" class="filter-input" id="registrationSearch" placeholder="请输入姓名或手机号">
+                            </div>
+                        </div>
+
+                        <!-- 报名列表 -->
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>☑️</th>
+                                    <th>姓名</th>
+                                    <th>手机号</th>
+                                    <th>公司</th>
+                                    <th>职位</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>张三</td>
+                                    <td>138****8888</td>
+                                    <td>ABC公司</td>
+                                    <td>产品经理</td>
+                                    <td><span class="status-tag status-approved">已通过</span></td>
+                                    <td>
+                                        <button class="btn btn-default" onclick="showRegistrationDetail('张三')">查看</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>李四</td>
+                                    <td>139****9999</td>
+                                    <td>XYZ公司</td>
+                                    <td>设计师</td>
+                                    <td><span class="status-tag status-pending">待审核</span></td>
+                                    <td>
+                                        <button class="btn btn-success" onclick="approveRegistration('李四')">通过</button>
+                                        <button class="btn btn-danger" onclick="rejectRegistration('李四')">拒绝</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>王五</td>
+                                    <td>137****7777</td>
+                                    <td>DEF公司</td>
+                                    <td>开发工程师</td>
+                                    <td><span class="status-tag status-approved">已通过</span></td>
+                                    <td>
+                                        <button class="btn btn-default" onclick="showRegistrationDetail('王五')">查看</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>赵六</td>
+                                    <td>136****6666</td>
+                                    <td>GHI公司</td>
+                                    <td>运营</td>
+                                    <td><span class="status-tag status-rejected">已拒绝</span></td>
+                                    <td>
+                                        <button class="btn btn-default" onclick="showRegistrationDetail('赵六')">查看</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- 批量操作 -->
+                        <div style="margin-top: 16px;">
+                            <button class="btn btn-success" onclick="batchApprove()">批量通过</button>
+                            <button class="btn btn-danger" onclick="batchReject()">批量拒绝</button>
+                            <button class="btn btn-default" onclick="exportRegistrations()">导出Excel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 签到管理页面 -->
+            <div id="checkinsPage" style="display: none;">
+                <div class="content-card">
+                    <div class="card-header">
+                        <div class="card-title">✅ 签到管理 - 产品经理沙龙</div>
+                    </div>
+                    <div class="card-content">
+                        <!-- 签到统计 -->
+                        <div style="background: #f9f9f9; padding: 16px; border-radius: 4px; margin-bottom: 16px;">
+                            <div style="display: flex; gap: 24px;">
+                                <span>总报名: <strong>45人</strong></span>
+                                <span>已签到: <strong style="color: #52c41a;">42人</strong></span>
+                                <span>未签到: <strong style="color: #ff4d4f;">3人</strong></span>
+                                <span>签到率: <strong style="color: #1890ff;">93%</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- 现场签到 -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                            <div>
+                                <h4 style="margin-bottom: 16px;">📱 扫码签到</h4>
+                                <div class="qr-code">
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 48px; margin-bottom: 8px;">📱</div>
+                                        <div style="color: #666;">二维码显示区域</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 style="margin-bottom: 16px;">📞 手动签到</h4>
+                                <div style="margin-bottom: 16px;">
+                                    <input type="text" class="form-input" id="checkinPhone" placeholder="请输入手机号">
+                                </div>
+                                <button class="btn btn-primary" onclick="manualCheckin()">签到</button>
+                            </div>
+                        </div>
+
+                        <!-- 签到记录 -->
+                        <h4 style="margin-bottom: 16px;">📋 签到记录</h4>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>姓名</th>
+                                    <th>手机号</th>
+                                    <th>签到时间</th>
+                                    <th>签到方式</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>张三</td>
+                                    <td>138****8888</td>
+                                    <td>14:05:23</td>
+                                    <td>二维码</td>
+                                    <td>
+                                        <button class="btn btn-danger" onclick="removeCheckin('张三')">移除</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>李四</td>
+                                    <td>139****9999</td>
+                                    <td>14:08:45</td>
+                                    <td>手机号</td>
+                                    <td>
+                                        <button class="btn btn-danger" onclick="removeCheckin('李四')">移除</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>王五</td>
+                                    <td>137****7777</td>
+                                    <td>14:12:10</td>
+                                    <td>二维码</td>
+                                    <td>
+                                        <button class="btn btn-danger" onclick="removeCheckin('王五')">移除</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- 操作按钮 -->
+                        <div style="margin-top: 16px;">
+                            <button class="btn btn-primary" onclick="showManualCheckinModal()">补签</button>
+                            <button class="btn btn-default" onclick="exportCheckins()">导出签到记录</button>
+                            <button class="btn btn-default" onclick="sendReminder()">发送提醒</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建活动模态框 -->
+    <div id="createEventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>创建活动</h2>
+                <span class="close" onclick="closeModal('createEventModal')">&times;</span>
+            </div>
+            <form id="createEventForm">
+                <div class="form-group">
+                    <label class="form-label">活动标题 <span class="required">*</span></label>
+                    <input type="text" class="form-input" id="eventTitle" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">活动描述</label>
+                    <textarea class="form-textarea" id="eventDescription" placeholder="请描述活动内容..."></textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label">开始时间 <span class="required">*</span></label>
+                        <input type="datetime-local" class="form-input" id="eventStartTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">结束时间 <span class="required">*</span></label>
+                        <input type="datetime-local" class="form-input" id="eventEndTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">活动地点 <span class="required">*</span></label>
+                    <input type="text" class="form-input" id="eventLocation" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">最大参与人数</label>
+                    <input type="number" class="form-input" id="eventMaxParticipants" min="1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">活动标签</label>
+                    <input type="text" class="form-input" id="eventTags" placeholder="用逗号分隔多个标签">
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button type="button" class="btn btn-default" onclick="closeModal('createEventModal')" style="margin-right: 10px;">取消</button>
+                    <button type="submit" class="btn btn-primary">创建活动</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 页面切换
+        function showDashboard() {
+            hideAllPages();
+            document.getElementById('dashboardPage').style.display = 'block';
+            document.getElementById('pageTitle').textContent = '📊 仪表盘';
+            updateActiveMenu('dashboard');
+        }
+
+        function showEvents() {
+            hideAllPages();
+            document.getElementById('eventsPage').style.display = 'block';
+            document.getElementById('pageTitle').textContent = '📅 活动管理';
+            updateActiveMenu('events');
+        }
+
+        function showRegistrations() {
+            hideAllPages();
+            document.getElementById('registrationsPage').style.display = 'block';
+            document.getElementById('pageTitle').textContent = '📋 报名管理';
+            updateActiveMenu('registrations');
+        }
+
+        function showCheckins() {
+            hideAllPages();
+            document.getElementById('checkinsPage').style.display = 'block';
+            document.getElementById('pageTitle').textContent = '✅ 签到管理';
+            updateActiveMenu('checkins');
+        }
+
+        function showUsers() {
+            alert('用户管理功能开发中...');
+        }
+
+        function showSettings() {
+            alert('系统设置功能开发中...');
+        }
+
+        function hideAllPages() {
+            const pages = ['dashboardPage', 'eventsPage', 'registrationsPage', 'checkinsPage'];
+            pages.forEach(pageId => {
+                document.getElementById(pageId).style.display = 'none';
+            });
+        }
+
+        function updateActiveMenu(activePage) {
+            const menuItems = document.querySelectorAll('.sidebar-menu a');
+            menuItems.forEach(item => {
+                item.classList.remove('active');
+            });
+            // 这里可以根据activePage参数来设置对应的菜单项为active
+        }
+
+        // 模态框操作
+        function showCreateEventModal() {
+            document.getElementById('createEventModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // 活动管理
+        function showEventDetail(eventName) {
+            alert(`查看活动详情: ${eventName}`);
+        }
+
+        // 报名管理
+        function showRegistrationDetail(name) {
+            alert(`查看报名详情: ${name}`);
+        }
+
+        function approveRegistration(name) {
+            if (confirm(`确认通过 ${name} 的报名申请吗？`)) {
+                alert(`${name} 的报名申请已通过`);
+            }
+        }
+
+        function rejectRegistration(name) {
+            if (confirm(`确认拒绝 ${name} 的报名申请吗？`)) {
+                alert(`${name} 的报名申请已拒绝`);
+            }
+        }
+
+        function batchApprove() {
+            alert('批量通过功能开发中...');
+        }
+
+        function batchReject() {
+            alert('批量拒绝功能开发中...');
+        }
+
+        function exportRegistrations() {
+            alert('导出Excel功能开发中...');
+        }
+
+        // 签到管理
+        function manualCheckin() {
+            const phone = document.getElementById('checkinPhone').value;
+            if (phone) {
+                alert(`手机号 ${phone} 签到成功`);
+                document.getElementById('checkinPhone').value = '';
+            } else {
+                alert('请输入手机号');
+            }
+        }
+
+        function removeCheckin(name) {
+            if (confirm(`确认移除 ${name} 的签到记录吗？`)) {
+                alert(`${name} 的签到记录已移除`);
+            }
+        }
+
+        function showManualCheckinModal() {
+            alert('补签功能开发中...');
+        }
+
+        function exportCheckins() {
+            alert('导出签到记录功能开发中...');
+        }
+
+        function sendReminder() {
+            alert('发送提醒功能开发中...');
+        }
+
+        // 创建活动表单提交
+        document.getElementById('createEventForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                title: document.getElementById('eventTitle').value,
+                description: document.getElementById('eventDescription').value,
+                startTime: document.getElementById('eventStartTime').value,
+                endTime: document.getElementById('eventEndTime').value,
+                location: document.getElementById('eventLocation').value,
+                maxParticipants: document.getElementById('eventMaxParticipants').value,
+                tags: document.getElementById('eventTags').value
+            };
+
+            alert('活动创建成功！');
+            closeModal('createEventModal');
+            document.getElementById('createEventForm').reset();
+        });
+
+        // 退出登录
+        function logout() {
+            if (confirm('确认退出登录吗？')) {
+                alert('已退出登录');
+            }
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+
+        // 筛选功能
+        document.getElementById('eventStatusFilter')?.addEventListener('change', function() {
+            console.log('筛选状态:', this.value);
+        });
+
+        document.getElementById('eventSearch')?.addEventListener('input', function() {
+            console.log('搜索关键词:', this.value);
+        });
+
+        document.getElementById('registrationStatusFilter')?.addEventListener('change', function() {
+            console.log('筛选报名状态:', this.value);
+        });
+
+        document.getElementById('registrationSearch')?.addEventListener('input', function() {
+            console.log('搜索报名:', this.value);
+        });
+    </script>
+</body>
+</html>
